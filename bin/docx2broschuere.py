@@ -5,7 +5,8 @@
 # ///
 """
 Erzeugt aus einer DOCX- (oder PDF-)Datei mit 4 A4-Seiten ein PDF für eine
-A3-Broschüre (ein Blatt A3, einmal gefaltet).
+A3-Broschüre (ein Blatt A3, einmal gefaltet). Weitere Seiten werden mit
+Warnung ignoriert.
 
 Ergebnis: 2 Seiten A3 quer
   Seite 1 (innen):  A4-Seiten 2 | 3
@@ -59,8 +60,11 @@ def docx_zu_pdf(docx, zielordner):
 
 def broschuere(pdf, ausgabe):
     seiten = PdfReader(pdf).pages
-    if len(seiten) != 4:
+    if len(seiten) < 4:
         sys.exit(f'Erwartet 4 Seiten, gefunden: {len(seiten)}')
+    if len(seiten) > 4:
+        click.echo(f'Warnung: {len(seiten)} Seiten gefunden, '
+                   f'nur die ersten 4 werden verwendet.', err=True)
 
     feld_breite = A3_QUER[0] / 2
     writer = PdfWriter()
